@@ -5,7 +5,43 @@
     <title>O'Hara - Price Comparison</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
+<body><div class="navbar">
+    <h2 class="logo">O'Hara</h2>
+
+    <div class="nav-buttons">
+        <div class="nav-buttons">
+
+    {% if username %}
+        <span>Welcome, {{ username }}</span>
+
+        <a href="/logout">
+            <button>Logout</button>
+        </a>
+
+    {% else %}
+        <a href="/login">
+            <button>User Login</button>
+        </a>
+
+        <a href="/admin">
+            <button>Admin Login</button>
+        </a>
+    {% endif %}
+
+</div>
+    </div>
+</div>
+    <div style="position:absolute; top:20px; right:20px;">
+
+<a href="/login">
+<button>User Login</button>
+</a>
+
+<a href="/admin/login">
+<button>Admin Login</button>
+</a>
+
+</div>
 
     <!-- Navbar -->
     <nav class="navbar">

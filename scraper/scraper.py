@@ -11,11 +11,10 @@ conn = psycopg2.connect(
 
 cur = conn.cursor()
 
-# Store files and IDs
 stores = [
-    ("clones/amazon.html", 1),
-    ("clones/flipkart.html", 2),
-    ("clones/walmart.html", 3)
+    ("clones/amazon/index.html", 1),
+    ("clones/flipkart/index.html", 2),
+    ("clones/jiomart/index.html", 3)
 ]
 
 for file_path, store_id in stores:
@@ -32,6 +31,11 @@ for file_path, store_id in stores:
         name = item.find("h2", class_="product-name").text.strip()
         price = float(item.find("span", class_="price").text.strip())
 
+        # 🔥 GET IMAGE
+        image_tag = item.find("img")
+        image = image_tag["src"] if image_tag else ""
+
+        # Check if product exists
         cur.execute(
             "SELECT id FROM products WHERE LOWER(name)=LOWER(%s)",
             (name,)
@@ -40,9 +44,15 @@ for file_path, store_id in stores:
         product = cur.fetchone()
 
         if product:
-
             product_id = product[0]
 
+            # 🔥 UPDATE IMAGE (IMPORTANT)
+            cur.execute(
+                "UPDATE products SET image_url=%s WHERE id=%s",
+                (image, product_id)
+            )
+
+            # Insert / update price
             cur.execute(
                 """
                 INSERT INTO prices (product_id, store_id, price)
@@ -53,7 +63,7 @@ for file_path, store_id in stores:
                 (product_id, store_id, price)
             )
 
-            print("Inserted:", name, price)
+            print("Updated:", name, price)
 
         else:
             print("Product not found:", name)
